@@ -30,6 +30,14 @@ pub fn set_tray_enabled(enabled: bool) -> Result<(), String> {
         .map_err(|e| e.to_string())
 }
 
+pub fn fps_corner() -> u32 {
+    open(false).ok().and_then(|k| k.get_value("FpsCorner").ok()).unwrap_or(1)
+}
+
+pub fn set_fps_corner(corner: u32) -> Result<(), String> {
+    open(true)?.set_value("FpsCorner", &corner).map_err(|e| e.to_string())
+}
+
 /// Appearance preference for the GUI.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ThemePref {

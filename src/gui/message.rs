@@ -9,6 +9,10 @@ use iced::window;
 #[derive(Debug, Clone)]
 pub enum Message {
     Navigate(super::navigation::Page),
+    Fps(super::fps::Action),
+    Hardware(super::hardware::Action),
+    Recovery(super::recovery::Action),
+    Encryption(super::encryption::Action),
     Compact(bool),
     SearchLinks(String),
     ValidateHosts,

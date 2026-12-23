@@ -135,6 +135,7 @@ impl App {
                 }
             }
             Pending::Quit => {
+                self.fps.stop();
                 self.force_quit = true;
                 self.tray_enabled = false;
                 self.tray = None;
@@ -459,6 +460,7 @@ impl App {
                     self.status_ok = true;
                 }
                 crate::tray::TrayCommand::Quit => {
+                    self.fps.stop();
                     self.force_quit = true;
                     self.tray_enabled = false;
                     self.tray = None;

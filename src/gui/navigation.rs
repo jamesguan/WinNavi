@@ -8,27 +8,35 @@ use std::fmt;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Page {
     Overview,
+    Hardware,
+    Fps,
     Telemetry,
     Cleanup,
     Nvidia,
     Checksums,
+    Recovery,
+    Encryption,
     Hosts,
     Shortcuts,
     Settings,
 }
 use Page::*;
-const ALL: [Page; 8] = [
-    Overview, Telemetry, Cleanup, Nvidia, Checksums, Hosts, Shortcuts, Settings,
+const ALL: [Page; 12] = [
+    Overview, Hardware, Fps, Telemetry, Cleanup, Nvidia, Checksums, Recovery, Encryption, Hosts, Shortcuts, Settings,
 ];
 
 impl Page {
     pub fn label(self) -> &'static str {
         match self {
             Overview => "Overview",
+            Hardware => "Hardware",
+            Fps => "FPS counter",
             Telemetry => "Telemetry",
             Cleanup => "Cleanup",
             Nvidia => "NVIDIA",
             Checksums => "Checksums",
+            Recovery => "Data recovery",
+            Encryption => "Encryption",
             Hosts => "Hosts file",
             Shortcuts => "System shortcuts",
             Settings => "Settings",
@@ -57,10 +65,14 @@ fn icon(page: Option<Page>, color: Color, size: f32) -> Element<'static, Message
     let glyph = match page {
         None => "\u{ea18}",
         Some(Overview) => "\u{e80f}",
+        Some(Hardware) => "\u{e950}",
+        Some(Fps) => "\u{e7fc}",
         Some(Telemetry) => "\u{e9d9}",
         Some(Cleanup) => "\u{e74d}",
         Some(Nvidia) => "\u{e7f4}",
         Some(Checksums) => "\u{e73a}",
+        Some(Recovery) => "\u{e777}",
+        Some(Encryption) => "\u{e72e}",
         Some(Hosts) => "\u{e774}",
         Some(Shortcuts) => "\u{e8a7}",
         Some(Settings) => "\u{e713}",

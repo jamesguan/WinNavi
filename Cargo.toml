@@ -1,6 +1,6 @@
 [package]
 name = "telemetry-logging-utility"
-version = "1.3.0"
+version = "1.11.0"
 edition = "2021"
 description = "CLI and GUI tools to inspect and toggle Windows diagnostic data / telemetry and clear logs"
 license = "PolyForm-Noncommercial-1.0.0"
@@ -28,10 +28,25 @@ required-features = ["gui"]
 [features]
 default = ["cli", "gui"]
 cli = ["dep:clap"]
-gui = ["dep:iced", "dep:tray-icon", "dep:raw-window-handle", "dep:image",
-       "dep:rfd", "dep:sha2", "dep:sha1", "dep:md-5", "dep:pathdiff"]
+gui = ["dep:age","dep:tempfile","dep:zeroize","dep:iced", "dep:tray-icon", "dep:raw-window-handle", "dep:image","dep:memchr","dep:windows","dep:flate2","dep:windows-future",
+       "dep:rfd", "dep:sha2", "dep:sha1", "dep:md-5", "dep:pathdiff", "dep:libloading",
+       "windows-sys/Win32_System_IO", "windows-sys/Win32_System_Ioctl",
+       "windows-sys/Win32_System_SystemInformation",
+       "windows-sys/Win32_Storage_FileSystem", "windows-sys/Win32_System_Threading",
+       "windows-sys/Win32_System_Power", "windows-sys/Win32_System_Diagnostics_Etw",
+       "windows-sys/Win32_System_Time", "windows-sys/Win32_System_LibraryLoader",
+       "windows-sys/Win32_UI_WindowsAndMessaging", "windows-sys/Win32_Graphics_Gdi",
+       "windows-sys/Win32_UI_Input_KeyboardAndMouse", "windows-sys/Win32_UI_HiDpi"]
 
 [dependencies]
+age = { version = "0.13", optional = true, default-features = false }
+zeroize = { version = "1", optional = true }
+tempfile = { version = "3", optional = true }
+windows-future = { version = "0.3.2", optional = true }
+windows = { version = "0.62.2", optional = true, features = ["Data_Pdf","Storage_Streams","Win32_System_WinRT","Win32_System_Com","Win32_Media_MediaFoundation","Win32_UI_Shell"] }
+flate2 = { version = "1", optional = true }
+memchr = { version = "2", optional = true }
+libloading = { version = "0.8", optional = true }
 rfd = { version = "0.15", optional = true, default-features = false }
 sha2 = { version = "0.10", optional = true }
 sha1 = { version = "0.10", optional = true }
