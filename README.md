@@ -41,6 +41,87 @@ tluw integration
 
 ---
 
+## FPS counter
+
+Open **FPS counter**, pick a corner and select **Turn on**. Switch to the game and allow a couple of seconds for the first reading. You can minimize TLUW to the tray. **Ctrl + Alt + F10** hides or shows the counter while enabled. **Turn off** stops capture and releases the shortcut. The corner is saved per user. Capture starts off on every launch.
+
+The click-through counter follows the focused DirectX window, including non-game applications that use DirectX. Use windowed or borderless mode. Exclusive fullscreen, OpenGL, Vulkan and some hardware overlays may not work. If Windows denies access to frame events, run TLUW as administrator.
+
+The counter uses in-memory Windows ETW events from DXGI and Direct3D 9. It estimates the rate of successful Present calls on the busiest swap chain in a rolling one-second window. Display refresh, dropped frames and driver-generated frames can make the displayed frame rate different. The overlay does not inject code or write frame logs.
+
+## File encryption
+
+Open **Windows Tools → Encryption**. The tool works on one selected file at a time and leaves the original in place.
+
+1. In **Encrypt**, choose the source, select **Save new key**, and pick a protected location for the private `.agekey` file. It is stored unencrypted. Keep it separate from the encrypted copy and back it up securely. Anyone with this key can decrypt the file. TLUW keeps no backup.
+2. After the saved key is read back and verified, select **Encrypt copy** and choose an unused output name. The file uses the [age library](https://docs.rs/age/0.13.0/age/) and a new hybrid post-quantum identity. The original remains readable.
+3. In **Decrypt**, choose the binary `.age` file and matching TLUW key. The full stream is authenticated before writing a new copy. Existing files are never replaced. The tool stages outputs in the destination folder, so choose a private folder with sufficient space. A crash can leave temporary files behind.
+4. **Check file** recognizes selected headers and reports the Windows EFS flag. For TLUW files, **Verify with key** authenticates the entire file. **Compare copy** also checks the length and exact matching prefix of a possible decrypted copy. A partial match cannot establish the cause. Other encryption formats require their own tools.
+
+**BitLocker** uses the read-only [manage-bde status command](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/manage-bde-status) for mounted Windows volumes. **Find backups** lists possible PEM, AGEKEY, BEK and recovery text files by filename in a folder you choose, skipping reparse points. It does not display secret contents, reconstruct private keys or bypass encryption. Follow [Microsoft’s BitLocker recovery guidance](https://support.microsoft.com/en-us/windows/find-your-bitlocker-recovery-key-in-windows-6b71ad27-0b89-ea08-f143-056f5ab347d6) for account and organizational backups.
+
+## Data recovery
+
+Stop using the affected disk. If it contains the running OS, use another computer or boot from a different disk. Avoid installing TLUW, downloading files or saving recovered copies on the affected disk. For failing hardware, use an existing sector image or a recovery specialist. See [Microsoft's recovery guidance](https://support.microsoft.com/en-us/windows/experience/backup-recovery/windows-file-recovery).
+
+1. Open **Data recovery**. Choose **Open raw image** for a flat sector copy or **Find disks** for a physical disk. Check the model, size and disk number. Physical disk reads usually require administrator access.
+2. After repartitioning or installing a new OS, choose **Deep scan**. It searches the whole source beyond current partition boundaries. **Lost partitions** focuses on NTFS metadata. **File signatures** searches contiguous data without using filenames. These modes never repair or write partition tables.
+3. Leave the optional filter empty for a broad scan. On very large disks, enter a filename fragment or extension before scanning to prioritize matching results. Signature results have generated names, so use the extension (e.g. .zip for Office archives). Select **Start read-only scan**. Stop keeps partial results. Keep the application running and the source connected until export finishes.
+4. Filter by candidate NTFS volume, name, extension or recovery method. **Deleted** means the NTFS record was marked unused. **NTFS** can include current files and files from a former volume. **Signature** indicates a possible file identified by its bytes. Candidates can be incomplete, overwritten or duplicated. Volume matches are estimates. Choose **All results** to see resident and signature files without volume matches.
+5. Under **Recover to**, press **Choose recovery folder…**. In the Windows folder picker, select an existing folder on a different physical disk. Connect another drive and select **Refresh disks** if needed. Verify the displayed path and disk number, select results, then press **Save**. The scanner opens its source read-only. Save stays disabled until a destination is verified. The app checks Windows disk numbers again before every copy and rejects overlapping or unverifiable destinations, including other partitions on the same disk. For images, the protected source is the disk holding the image. Keep the original disk disconnected.
+6. Output names include the source offset. Existing files are never replaced. Extensions outside the export allowlist, including SWF, gain a .recovered suffix. Verify the contents and scan them for malware before opening.
+
+### Special locations
+
+These modes search surviving NTFS records across the selected disk or image. They still read the full source, including former partitions.
+
+- **Deleted from Recycle Bin** searches for records marked deleted, including files removed by emptying the bin. **Still in Recycle Bin** looks for records marked in use. These flags describe the recovered records and may reflect an older Windows installation.
+- The scanner matches Recycle Bin data to original names when the corresponding metadata survives. Preview shows the recorded path if known. Results marked **Possible** have a matching filename pattern without confirmed metadata. The recorded path is never used as a save destination.
+- **All deleted files** includes files deleted directly. **Desktop**, **Documents** and **Downloads** look for deleted files under folders with those names across user profiles, including matching original paths from the bin. Renamed folders or missing directory records may prevent matches.
+
+If a location scan misses files, try **Deep scan** for file signatures. Signatures alone cannot establish that a file came from the Recycle Bin.
+
+### Recovery progress
+
+**Scan complete** means the results are ready for review. **Recovery complete** appears at 100% after all selected copies have been saved. The summary stays visible until you select **Back to results**. Use **Open folder** to inspect the destination. Stopped or incomplete runs show a separate summary and retain your selection.
+
+While files are being saved, the upper bar tracks bytes copied across the selection. The lower bar tracks the current file. Transfer speed and estimated time remaining appear once enough data is available. A file counts as saved only after its writes finish and the destination is flushed. **Stop recovery** keeps completed copies and attempts to remove the unfinished copy. Failed files do not count toward completed bytes.
+
+### Browse recovered folders
+
+The folder tree shows candidate NTFS volumes and the folders that surviving records identify. Expand a branch with **+**, select its name to browse, or use **Up** and the clickable path above the list. **Include subfolders** controls both the file list and folder checkboxes. Folder counts reflect the current filters. A fraction shows how many matching files are checked.
+
+Check a folder to select matching files in it. Selections persist across folders and searches. Use **Selected only** to review the full selection before saving. **Hide folders** gives the file list more space.
+
+Missing ancestors are labeled **[Partial path]**. Files with no known parent appear under **Unknown location** or the Recycle Bin group. **Found by signature** groups unnamed results by extension. The tree is for browsing only. Saving still creates individual copies in the verified destination folder and never treats recovered paths as output directories.
+
+### File types and previews
+
+Use **File types to search for** before scanning or **Filter results** after scanning. Select any combination of Text, PDF, Adobe Flash, Videos, Images, Music & audio, and Other. **All types** clears the category filter. Results can only include categories searched in the original scan. The name field narrows the chosen categories further.
+
+NTFS matches use filename extensions and additional media types registered in Windows. When names are missing, signature recovery covers selected contiguous formats including JPEG, PNG, BMP, WebP, PDF, ZIP, SWF, WAV, AVI, tagged MPEG-1 Layer III audio and common MP4-family containers. Select **Text** explicitly in Deep scan or File signatures to look for short sector-aligned, null-terminated UTF-8 fragments with spaces and line breaks. These are estimates and may contain unrelated text.
+
+**Preview** reads into memory without creating a recovered copy. Depending on the format, it shows a text excerpt, image, first PDF page, video frame, audio sample of up to five seconds or SWF details. Press **Play short sample** to hear audio. Flash code never runs. Windows Media Foundation and available codecs determine media support. Files that are damaged, unsupported or need data beyond the 32 MiB preview limit may show only the file header.
+
+Check individual files or choose **Select page** or **Select matches**. The selection persists when you change filters. **Selected only** shows the entire recovery selection. Review it before saving. **Clear selection** removes all checks.
+
+Read-only access applies to the recovery tool's source handles. Windows and other programs may still write to a mounted disk. Use a hardware write blocker when preservation is critical. Avoid virtual disks, pooled storage and RAID configurations where Windows disk numbers can hide shared physical storage.
+
+HDD scans use 8 MiB sequential blocks. SSD scans use 4 MiB blocks and skip parsing zero-filled blocks. Both still read the full source. The scanner retries failed reads in smaller blocks and stops after 64 MiB of unreadable data. It cannot restore overwritten or discarded bytes. No decryption, filesystem repair or directory-tree reconstruction is performed.
+
+The NTFS reader checks record fixups, reads resident content and follows ordinary fragmented data runs when the record maps to a surviving primary or backup boot sector using a contiguous MFT layout. Sparse, compressed, encrypted and multi-record data streams are unsupported. The signature scanner assumes contiguous content and simple headers and trailers. Results are held in memory, limited to 100,000 signatures and 150,000 NTFS candidates including up to 75,000 marked in use. A narrower scan filter can help when records are omitted.
+
+## Hardware monitor
+
+Open **Hardware → AI** to track local workloads. Select **Rescan** before loading a model. Compare available GPU VRAM and physical RAM, CPU and GPU utilization, and each drive's read and write speeds and transfer totals. These counters include all applications and background activity. VRAM requires NVIDIA NVML. Each drive's two graphs share a scale based on its recent peak. Graphs keep 60 samples. Transfer totals cover the whole scan and reset when you rescan, resume, or reopen Hardware.
+
+Open **Hardware** and switch the summary between **Usage**, **Temperatures** and **Disk space**. The CPU, GPU and HDD / SSD pages show up to 60 recent samples. Select a drive by number and letter. **Pause** stops sampling. **Resume** and **Rescan** start a fresh history. Rescan after changing drives or starting a sensor provider. Leaving Hardware stops sampling.
+
+- CPU load uses Windows processor time. The Windows clock estimate may differ from instantaneous boost speeds. For package temperature, run LibreHardwareMonitor with its WMI sensor provider enabled, then rescan. Missing readings appear as unavailable.
+- GPU readings use NVIDIA NVML from the installed display driver. Other GPU vendors are not supported.
+- Disk activity is the percentage of time a disk is busy. Space used covers mounted fixed drive letters. Throughput uses decimal MB/s. Activity updates about once per second, volume space every five seconds and SMART data every ten seconds.
+- Lifetime writes come from NVMe host data units or Samsung 870 EVO SMART attribute 241. Endurance is based on the manufacturer's [9100 PRO datasheet](https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_9100_PRO_Datasheet_Rev.2.0_10149814992944.pdf) and [870 EVO warranty](https://download.semiconductor.samsung.com/resources/warranty/Samsung_SSD_Limited_Warranty_English_US_10140201029126.pdf). Ratings are matched by model and capacity. The fraction of rated writes consumed is separate from SMART warnings and drive-reported wear. It cannot predict failure. No TBW rating is assumed for HDDs or unknown models.
+
 ## Windows Tools
 
 ### Hosts file

@@ -1,7 +1,11 @@
 //! Optional iced front-end. Enabled with the `gui` feature.
 
 mod checksum;
+mod fps;
 mod hosts;
+mod hardware;
+mod recovery;
+mod encryption;
 mod logic;
 mod navigation;
 mod message;
@@ -35,10 +39,14 @@ use std::time::Duration;
 
 pub struct App {
     page: Page,
+    fps: fps::State,
     compact: bool,
     link_query: String,
     lifetime: (u64, u64),
     hosts: hosts::State,
+    hardware: hardware::State,
+    recovery: recovery::State,
+    encryption: encryption::State,
     checksums: checksum::State,
     window_id: Option<window::Id>,
     elevated: bool,
@@ -204,10 +212,14 @@ impl App {
             cleanup_days: cleanup_history::daily_totals(14),
             tray_action_report: false,
             page: Page::Overview,
+            fps: fps::State::default(),
             compact: false,
             link_query: String::new(),
             lifetime: cleanup_history::lifetime_totals(),
             hosts: hosts::State::default(),
+            hardware: hardware::State::default(),
+            recovery: recovery::State::default(),
+            encryption: encryption::State::default(),
             checksums: checksum::State::default(),
             confirm: None,
             theme_pref: prefs::theme_pref(),
@@ -278,7 +290,12 @@ impl App {
         }
 
         match message {
+            Message::Fps(action) => self.fps.update(action),
             Message::PollTray => {
+                self.fps.poll();
+                self.hardware.poll();
+                self.recovery.poll();
+                self.encryption.poll();
                 self.checksums.poll();
                 self.poll_tray_commands();
             }
@@ -287,9 +304,23 @@ impl App {
                 self.link_query = query;
                 return iced::widget::operation::snap_to("page", iced::widget::scrollable::RelativeOffset::START);
             }
+            Message::Encryption(action) => self.encryption.update(action),
+            Message::Recovery(action) => {
+                let reset=matches!(action,recovery::Action::Preview(_)|recovery::Action::ClosePreview|recovery::Action::Scan|recovery::Action::Export);
+                self.recovery.update(action);
+                if reset{return iced::widget::operation::snap_to("page",iced::widget::scrollable::RelativeOffset::START)}
+            }
+            Message::Hardware(action) => {
+                let reset = matches!(action, hardware::Action::Tab(_));
+                self.hardware.update(action);
+                if reset {
+                    return iced::widget::operation::snap_to("page", iced::widget::scrollable::RelativeOffset::START);
+                }
+            }
             Message::Navigate(page) => {
                 if self.page == page { return Task::none(); }
                 self.page = page;
+                self.hardware.activate(page == Page::Hardware);
                 let reset = iced::widget::operation::snap_to("page", iced::widget::scrollable::RelativeOffset::START);
                 match page {
                     Page::Hosts => return Task::batch([reset, self.hosts.validate()]),
@@ -316,6 +347,7 @@ impl App {
             Message::HwndResolved(hwnd) => self.apply_hwnd(hwnd),
             Message::WindowClose => {
                 if self.force_quit {
+                    self.fps.stop();
                     self.tray = None;
                     if let Some(id) = self.window_id {
                         return window::close(id);
@@ -341,7 +373,10 @@ impl App {
                 Pending::All { active: true },
             ),
             Message::RestartElevated => match telemetry::relaunch_elevated() {
-                Ok(()) => std::process::exit(0),
+                Ok(()) => {
+                    self.fps.stop();
+                    std::process::exit(0)
+                },
                 Err(e) => {
                     self.status = e;
                     self.status_ok = false;

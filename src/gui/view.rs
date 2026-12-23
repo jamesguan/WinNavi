@@ -218,6 +218,23 @@ pub fn view(app: &App) -> Element<'_, Message> {
     }
     let page: Element<'_, Message> = match app.page {
         Page::Overview => dashboard(app),
+        Page::Fps => {
+            let mut body = column![app.fps.view(app.is_dark()).map(Message::Fps)].spacing(12);
+            if !app.elevated {
+                body = body.push(text("Windows may require administrator access to read frame events.").size(14))
+                    .push(secondary_btn("Restart as administrator", Message::RestartElevated));
+            }
+            body.into()
+        }
+        Page::Encryption => app.encryption.view(app.is_dark()).map(Message::Encryption),
+        Page::Recovery => {
+            let mut body=column![app.recovery.view(app.is_dark(),app.compact).map(Message::Recovery)].spacing(12);
+            if !app.elevated && app.recovery.can_restart() {
+                body=body.push(secondary_btn("Restart as administrator for physical disks",Message::RestartElevated));
+            }
+            body.into()
+        }
+        Page::Hardware => app.hardware.view(app.is_dark(), app.compact).map(Message::Hardware),
         Page::Telemetry => {
             let mut body = column![primary_actions(app)].spacing(12);
             for (idx, state) in app.settings.iter().enumerate() {
