@@ -1,20 +1,77 @@
 [package]
-name = "windows-diagnostics"
-version = "0.1.0"
+name = "winnavi"
+version = "1.14.0"
 edition = "2021"
-description = "Disable Windows diagnostic data, telemetry, and related analytics"
-license = "MIT"
+description = "Windows hardware monitoring, diagnostics, recovery and privacy tools"
+license = "PolyForm-Noncommercial-1.0.0"
 readme = "README.md"
-keywords = ["windows", "telemetry", "privacy", "diagnostics"]
-categories = ["command-line-utilities", "os"]
-# Set this to your GitHub URL before publishing:
-# repository = "https://github.com/YOUR_USER/windows-diagnostics"
+authors = ["James Guan"]
+homepage = "https://github.com/jamesguan/WinNavi"
+repository = "https://github.com/jamesguan/WinNavi"
+keywords = ["windows", "telemetry", "privacy", "logging", "cli"]
+categories = ["command-line-utilities", "gui"]
+
+[lib]
+name = "winnavi"
+path = "src/lib.rs"
+
+[[bin]]
+name = "winnavi-cli"
+path = "src/bin/cli.rs"
+required-features = ["cli"]
+
+[[bin]]
+name = "WinNavi"
+path = "src/bin/gui.rs"
+required-features = ["gui"]
+
+[features]
+default = ["cli", "gui"]
+cli = ["dep:clap"]
+gui = ["dep:age","dep:tempfile","dep:zeroize","dep:iced", "dep:tray-icon", "dep:raw-window-handle", "dep:image","dep:memchr","dep:windows","dep:flate2","dep:windows-future",
+       "dep:rfd", "dep:sha2", "dep:sha1", "dep:md-5", "dep:pathdiff", "dep:libloading",
+       "windows-sys/Win32_System_IO", "windows-sys/Win32_System_Ioctl",
+       "windows-sys/Win32_System_SystemInformation",
+       "windows-sys/Win32_Storage_FileSystem", "windows-sys/Win32_System_Threading",
+       "windows-sys/Win32_System_Power", "windows-sys/Win32_System_Diagnostics_Etw",
+       "windows-sys/Win32_System_Time", "windows-sys/Win32_System_LibraryLoader",
+       "windows-sys/Win32_UI_WindowsAndMessaging", "windows-sys/Win32_Graphics_Gdi",
+       "windows-sys/Win32_UI_Input_KeyboardAndMouse", "windows-sys/Win32_UI_HiDpi"]
 
 [dependencies]
+age = { version = "0.13", optional = true, default-features = false }
+zeroize = { version = "1", optional = true }
+tempfile = { version = "3", optional = true }
+windows-future = { version = "0.3.2", optional = true }
+windows = { version = "0.62.2", optional = true, features = ["Data_Pdf","Storage_Streams","Win32_System_WinRT","Win32_System_Com","Win32_Media_MediaFoundation","Win32_UI_Shell"] }
+flate2 = { version = "1", optional = true }
+memchr = { version = "2", optional = true }
+libloading = { version = "0.8", optional = true }
+rfd = { version = "0.15", optional = true, default-features = false }
+sha2 = { version = "0.10", optional = true }
+sha1 = { version = "0.10", optional = true }
+md-5 = { version = "0.10", optional = true }
+pathdiff = { version = "0.2", optional = true }
 winreg = "0.55"
+windows-sys = { version = "0.61", features = ["Win32_System_Services"] }
+clap = { version = "4", features = ["derive"], optional = true }
+iced = { version = "0.14", optional = true, features = ["wgpu", "canvas", "image", "tokio"] }
+tray-icon = { version = "0.19", optional = true }
+raw-window-handle = { version = "0.6", optional = true }
+image = { version = "0.25", default-features = false, features = ["png"], optional = true }
 
-[profile.release]
-lto = true
-codegen-units = 1
-strip = true
-opt-level = "z"
+[dev-dependencies]
+tempfile = "3"
+
+[build-dependencies]
+winres = "0.1"
+
+[package.metadata.wix]
+# MSI name / product
+name = "WinNavi"
+# Include both binaries via custom wix/main.wxs
+eula = false
+license = false
+product-icon = "assets/winnavi-icon.ico"
+# Path where MSI is written (relative to target/)
+include = []

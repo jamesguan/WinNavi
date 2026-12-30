@@ -1,7 +1,29 @@
 /target
+/target-msi
+/tools/wix
+/tools/wix-root
 **/*.rs.bk
 Cargo.lock.bak
 .DS_Store
 Thumbs.db
 *.pdb
 *.lnk
+*.msi
+/target-msi2
+
+# Local credentials, private keys and diagnostic captures
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.p12
+*.key
+*.agekey
+*.bek
+*.dmp
+*.etl
+*.log
+BitLocker Recovery Key*.txt
+/.cargo/credentials
+/.cargo/credentials.toml
