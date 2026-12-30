@@ -23,8 +23,12 @@ function Get-CargoVersion {
 }
 
 function Get-LastVersionTag {
-    $tag = git describe --tags --abbrev=0 --match "v*" 2>$null
-    if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($tag)) {
+    # With no reachable release tag, --always returns a commit ID and exits successfully.
+    $tag = git describe --tags --abbrev=0 --always --match "v[0-9]*"
+    if ($LASTEXITCODE -ne 0) {
+        throw "Could not inspect Git history for release tags"
+    }
+    if ($tag -notmatch '^v[0-9]') {
         return $null
     }
     return $tag.Trim()
