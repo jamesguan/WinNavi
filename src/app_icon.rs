@@ -3,7 +3,7 @@
 use image::imageops::FilterType;
 use image::RgbaImage;
 
-const PNG: &[u8] = include_bytes!("../assets/tluw-icon.png");
+const PNG: &[u8] = include_bytes!("../assets/winnavi-icon.png");
 
 fn load_rgba(size: u32) -> (Vec<u8>, u32, u32) {
     let img = image::load_from_memory(PNG)

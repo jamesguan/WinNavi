@@ -1,6 +1,6 @@
 ## Pull request
 
-Thanks for contributing to TLUW.
+Thanks for contributing to WinNavi.
 
 ### Summary
 <!-- What does this PR change? -->

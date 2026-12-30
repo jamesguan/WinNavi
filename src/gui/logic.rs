@@ -342,7 +342,7 @@ impl App {
                 match telemetry::apply(id, active) {
                     Ok(msg) => {
                         self.status = format!(
-                            "{} — {}  (CLI: tluw set {} {})",
+                            "{} — {}  (CLI: winnavi-cli set {} {})",
                             id.title(),
                             msg,
                             id.cli_name(),
@@ -369,9 +369,9 @@ impl App {
                     .collect();
                 if fails.is_empty() {
                     self.status = if active {
-                        "Windows ON — same as `tluw enable`. Dashboard refreshed.".into()
+                        "Windows ON — same as `winnavi-cli enable`. Dashboard refreshed.".into()
                     } else {
-                        "Windows OFF — same as `tluw disable`. Dashboard refreshed. Reboot recommended."
+                        "Windows OFF — same as `winnavi-cli disable`. Dashboard refreshed. Reboot recommended."
                             .into()
                     };
                     self.status_ok = true;

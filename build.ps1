@@ -1,16 +1,16 @@
 # Build Windows executables (CLI + GUI).
 # Outputs:
-#   target\release\tluw.exe
-#   target\release\tluw-gui.exe
+#   target\release\winnavi-cli.exe
+#   target\release\WinNavi.exe
 
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 
-Write-Host "Building Telemetry and Logging Utility for Windows (CLI + GUI)..." -ForegroundColor Cyan
-cargo build --release --features "cli,gui"
+Write-Host "Building WinNavi (CLI + GUI)..." -ForegroundColor Cyan
+& "$PSScriptRoot\build-release.ps1"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-$cli = Join-Path $PSScriptRoot "target\release\tluw.exe"
-$gui = Join-Path $PSScriptRoot "target\release\tluw-gui.exe"
+$cli = Join-Path $PSScriptRoot "target\release\winnavi-cli.exe"
+$gui = Join-Path $PSScriptRoot "target\release\WinNavi.exe"
 Write-Host "OK:" -ForegroundColor Green
 Get-Item $cli, $gui | Format-Table Name, Length, LastWriteTime -AutoSize

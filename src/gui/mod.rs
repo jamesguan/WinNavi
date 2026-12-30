@@ -4,6 +4,7 @@ mod checksum;
 mod fps;
 mod hosts;
 mod hardware;
+mod keyboard;
 mod recovery;
 mod encryption;
 mod logic;
@@ -41,10 +42,12 @@ pub struct App {
     page: Page,
     fps: fps::State,
     compact: bool,
+    narrow_keyboard: bool,
     link_query: String,
     lifetime: (u64, u64),
     hosts: hosts::State,
     hardware: hardware::State,
+    keyboard: keyboard::State,
     recovery: recovery::State,
     encryption: encryption::State,
     checksums: checksum::State,
@@ -211,13 +214,19 @@ impl App {
             force_quit: false,
             cleanup_days: cleanup_history::daily_totals(14),
             tray_action_report: false,
-            page: Page::Overview,
+            page: if std::env::args_os().any(|arg| arg == "--keyboard-test") {
+                Page::Keyboard
+            } else {
+                Page::Overview
+            },
             fps: fps::State::default(),
             compact: false,
+            narrow_keyboard: false,
             link_query: String::new(),
             lifetime: cleanup_history::lifetime_totals(),
             hosts: hosts::State::default(),
             hardware: hardware::State::default(),
+            keyboard: keyboard::State::default(),
             recovery: recovery::State::default(),
             encryption: encryption::State::default(),
             checksums: checksum::State::default(),
@@ -299,19 +308,27 @@ impl App {
                 self.checksums.poll();
                 self.poll_tray_commands();
             }
-            Message::Compact(compact) => self.compact = compact,
+            Message::Compact(width) => {
+                self.compact = width < 800.0;
+                self.narrow_keyboard = width < 1020.0;
+            }
             Message::SearchLinks(query) => {
                 self.link_query = query;
                 return iced::widget::operation::snap_to("page", iced::widget::scrollable::RelativeOffset::START);
             }
             Message::Encryption(action) => self.encryption.update(action),
+            Message::Keyboard(action) => {
+                if self.page == Page::Keyboard {
+                    self.keyboard.update(action);
+                }
+            }
             Message::Recovery(action) => {
                 let reset=matches!(action,recovery::Action::Preview(_)|recovery::Action::ClosePreview|recovery::Action::Scan|recovery::Action::Export);
                 self.recovery.update(action);
                 if reset{return iced::widget::operation::snap_to("page",iced::widget::scrollable::RelativeOffset::START)}
             }
             Message::Hardware(action) => {
-                let reset = matches!(action, hardware::Action::Tab(_));
+                let reset = matches!(action, hardware::Action::Tab(_) | hardware::Action::Space(_));
                 self.hardware.update(action);
                 if reset {
                     return iced::widget::operation::snap_to("page", iced::widget::scrollable::RelativeOffset::START);
@@ -320,6 +337,7 @@ impl App {
             Message::Navigate(page) => {
                 if self.page == page { return Task::none(); }
                 self.page = page;
+                self.keyboard = keyboard::State::default();
                 self.hardware.activate(page == Page::Hardware);
                 let reset = iced::widget::operation::snap_to("page", iced::widget::scrollable::RelativeOffset::START);
                 match page {
@@ -549,7 +567,7 @@ impl App {
                         format!("Turn ON — {}?", id.title()),
                         format!(
                             "Allow this setting to collect / run again?\n\n\
-                             Setting: {}\nCLI: tluw set {} on\n\n\
+                             Setting: {}\nCLI: winnavi-cli set {} on\n\n\
                              ON = collecting / allowed.",
                             id.title(),
                             id.cli_name()
@@ -563,7 +581,7 @@ impl App {
                         format!("Turn OFF — {}?", id.title()),
                         format!(
                             "Block this telemetry / diagnostic setting?\n\n\
-                             Setting: {}\nCLI: tluw set {} off\n\n\
+                             Setting: {}\nCLI: winnavi-cli set {} off\n\n\
                              OFF = not collecting / blocked.",
                             id.title(),
                             id.cli_name()
@@ -757,8 +775,13 @@ impl App {
             time::every(Duration::from_millis(200)).map(|_| Message::PollTray),
             window::close_requests().map(|_| Message::WindowClose),
             window::open_events().map(Message::WindowOpened),
-            window::resize_events().map(|(_, size)| Message::Compact(size.width < 800.0)),
+            window::resize_events().map(|(_, size)| Message::Compact(size.width)),
         ];
+        if self.page == Page::Keyboard && !self.show_disclaimer && self.confirm.is_none() {
+            subs.push(iced::event::listen_with(|event, _, _| {
+                keyboard::input(event).map(Message::Keyboard)
+            }));
+        }
         if self.page == Page::Checksums && !self.show_disclaimer && self.confirm.is_none() {
             subs.push(iced::event::listen_with(|event, _, _| match event {
                 iced::Event::Window(window::Event::FileDropped(path)) => {

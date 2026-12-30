@@ -10,8 +10,8 @@ alwaysApply: true
 | Layer | Location | Role |
 |-------|----------|------|
 | Library | `src/telemetry.rs`, `src/maintenance.rs`, `src/log_cleanup.rs`, `src/temp_cleanup.rs`, `src/cleanup_history.rs`, `src/prefs.rs` | Core logic |
-| CLI | `src/bin/cli.rs` → `windows-diagnostics` | Exposes commands over the library |
-| GUI | `src/gui.rs` + `src/tray.rs` + `src/bin/gui.rs` → `windows-diagnostics-gui` | Thin UI; calls the same library APIs |
+| CLI | `src/bin/cli.rs` → `winnavi-cli` | Exposes commands over the library |
+| GUI | `src/gui/mod.rs` + `src/tray.rs` + `src/bin/gui.rs` → `WinNavi` | Thin UI; calls the same library APIs |
 
 Both binaries are independently runnable (`cli` / `gui` features). Shared helpers (e.g. hidden Windows subprocesses) live in the library (`win_cmd`).
 

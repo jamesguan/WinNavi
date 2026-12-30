@@ -377,7 +377,7 @@ pub fn disable() -> Result<String, String> {
     apply(&cfg)
 }
 
-/// Entry point for the scheduled task (`tluw scheduled-cleanup --no-elevate`).
+/// Entry point for the scheduled task (`winnavi-cli scheduled-cleanup --no-elevate`).
 ///
 /// Runs clears immediately with **no confirmation prompts** — this is intentional
 /// for Task Scheduler / unattended execution.
@@ -536,7 +536,7 @@ fn create_task(cfg: &CleanupScheduleConfig) -> Result<(), String> {
     xml.push_str(
         r#"<Task version="1.4" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
-    <Description>Telemetry Logging Utility — clear selected logs and/or temp folders on a schedule, at logon, or at session end.</Description>
+    <Description>WinNavi — clear selected logs and/or temp folders on a schedule, at logon, or at session end.</Description>
   </RegistrationInfo>
   <Triggers>
 "#,
@@ -578,7 +578,7 @@ fn create_task(cfg: &CleanupScheduleConfig) -> Result<(), String> {
 "#,
     );
 
-    let tmp = std::env::temp_dir().join("tluw-cleanup-schedule.xml");
+    let tmp = std::env::temp_dir().join("winnavi-cleanup-schedule.xml");
     let mut utf16: Vec<u8> = vec![0xFF, 0xFE];
     for u in xml.encode_utf16() {
         utf16.extend_from_slice(&u.to_le_bytes());

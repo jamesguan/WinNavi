@@ -404,13 +404,13 @@ impl State {
             Tab::Encrypt => {
                 body=body.push(title("Encrypt a copy")).push(note("Creates a binary age file with a new key. Your original stays readable and unchanged."))
                     .push(input).push(field("Save new key…",Action::SaveKey,self.key.as_deref(),ready))
-                    .push(note("The .agekey is an unprotected private key. Keep it in a secure location separate from the encrypted file. Anyone with it can decrypt your copy. TLUW keeps no backup."))
+                    .push(note("The .agekey is an unprotected private key. Keep it in a secure location separate from the encrypted file. Anyone with it can decrypt your copy. WinNavi keeps no backup."))
                     .push(btn("Encrypt copy…",Action::Run,true,keyed&&self.public.is_some()));
             }
             Tab::Decrypt | Tab::Inspect => {
                 let check = self.tab == Tab::Inspect;
                 body=body.push(title(if check{"Check encryption and completeness"}else{"Decrypt a verified copy"}))
-                    .push(note(if check{"Choose a file for a header and Windows EFS check. For TLUW age files, select the key to authenticate all data. Optionally compare a suspected partial copy."}else{"Choose the binary .age file and its matching TLUW .agekey. Verification runs before the decrypted copy is saved."}))
+                    .push(note(if check{"Choose a file for a header and Windows EFS check. For WinNavi age files, select the key to authenticate all data. Optionally compare a suspected partial copy."}else{"Choose the binary .age file and its matching WinNavi .agekey. Verification runs before the decrypted copy is saved."}))
                     .push(input).push(field("Choose key…",Action::Key,self.key.as_deref(),ready));
                 if check {
                     body = body.push(field(

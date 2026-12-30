@@ -1,4 +1,5 @@
 use super::*;
+mod explorer;
 use crate::gui::{
     navigation::bold,
     theme::{self, ThemePaint},
@@ -315,6 +316,14 @@ impl State {
             tabs = tabs.push(select(label, self.tab == tab, Action::Tab(tab)));
         }
         let mut body = column![tabs.wrap()].spacing(14);
+        if self.tab == Tab::Drives {
+            if let Some(panel) = explorer::panel(&self.space, &p) {
+                return body.push(panel).into();
+            }
+            if self.history.is_empty() {
+                body = body.push(explorer::launcher("", &p));
+            }
+        }
         let Some(s) = self.history.back() else {
             return body
                 .push(text(if self.stopped {
@@ -515,6 +524,9 @@ impl State {
                     }
                     body = body.push(buttons.wrap());
                 }
+                body = body.push(explorer::launcher(
+                    s.drives.get(i).map_or("", |d| d.letters.as_str()), &p,
+                ));
                 if let Some(d) = s.drives.get(i) {
                     let h = &d.health;
                     let rates = d.rates.as_ref();

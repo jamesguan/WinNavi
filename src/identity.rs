@@ -9,10 +9,10 @@ use winreg::enums::*;
 use winreg::RegKey;
 
 /// Full product name (UI, MSI, PE metadata).
-pub const PRODUCT_NAME: &str = "Telemetry and Logging Utility for Windows";
+pub const PRODUCT_NAME: &str = "WinNavi";
 
 /// Shorter label for tight UI (tray tooltip, quit dialogs).
-pub const PRODUCT_NAME_SHORT: &str = "Telemetry Logging Utility";
+pub const PRODUCT_NAME_SHORT: &str = PRODUCT_NAME;
 
 /// Publisher / copyright holder (company).
 pub const COMPANY: &str = "Chillcoders LLC";
@@ -21,11 +21,12 @@ pub const COMPANY: &str = "Chillcoders LLC";
 pub const AUTHOR: &str = "James Guan";
 
 /// CLI binary / clap command name.
-pub const CLI_BIN: &str = "tluw";
+pub const CLI_BIN: &str = "winnavi-cli";
 
 /// GUI binary name (without `.exe`).
-pub const GUI_BIN: &str = "tluw-gui";
+pub const GUI_BIN: &str = "WinNavi";
 
+// Stable storage and task identifiers preserve preferences across WinNavi upgrades.
 /// HKCU / HKLM software key (no `Software\` prefix).
 pub const REG_KEY: &str = "TelemetryLoggingUtility";
 
@@ -253,12 +254,9 @@ fn migrate_run_key() -> Result<(), String> {
 
     match (legacy, current) {
         (Some(val), None) => {
-            // Point at new GUI name if the old path still references the old exe.
-            let updated = val
-                .replace("tluw-gui.exe", "tluw-gui.exe")
-                .replace("tluw.exe", "tluw.exe");
-            let _ = key.set_value(RUN_VALUE, &updated);
-            let _ = key.delete_value(LEGACY_RUN_VALUE);
+            if key.set_value(RUN_VALUE, &val).is_ok() {
+                let _ = key.delete_value(LEGACY_RUN_VALUE);
+            }
         }
         (Some(_), Some(_)) => {
             let _ = key.delete_value(LEGACY_RUN_VALUE);

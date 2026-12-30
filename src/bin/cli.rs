@@ -1,33 +1,33 @@
-//! Command-line interface for Telemetry and Logging Utility for Windows.
+//! Command-line interface for WinNavi.
 //!
-//! Thin wrapper around [`telemetry_logging_utility::telemetry`].
+//! Thin wrapper around [`winnavi::telemetry`].
 
 #![cfg(windows)]
 
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand, ValueEnum};
-use telemetry_logging_utility::cleanup_history;
-use telemetry_logging_utility::cleanup_schedule::{self, CleanupInterval, CleanupScheduleConfig};
-use telemetry_logging_utility::disclaimer;
-use telemetry_logging_utility::identity;
-use telemetry_logging_utility::log_cleanup;
-use telemetry_logging_utility::maintenance;
-use telemetry_logging_utility::nvidia;
-use telemetry_logging_utility::system_links;
-use telemetry_logging_utility::telemetry::{
+use winnavi::cleanup_history;
+use winnavi::cleanup_schedule::{self, CleanupInterval, CleanupScheduleConfig};
+use winnavi::disclaimer;
+use winnavi::identity;
+use winnavi::log_cleanup;
+use winnavi::maintenance;
+use winnavi::nvidia;
+use winnavi::system_links;
+use winnavi::telemetry::{
     self, apply, apply_all, ensure_elevated, read_all, read_one, SettingId,
 };
-use telemetry_logging_utility::temp_cleanup;
+use winnavi::temp_cleanup;
 
 #[derive(Parser, Debug)]
 #[command(
-    name = "tluw",
-    about = "Telemetry and Logging Utility for Windows (CLI)",
+    name = "winnavi-cli",
+    about = "WinNavi (CLI)",
     long_about = "Inspect and toggle Windows diagnostic / telemetry settings, and clear logs/temp.\n\
-                  The GUI (tluw-gui.exe) is optional and calls the same library.\n\n\
+                  The GUI (WinNavi.exe) is optional and calls the same library.\n\n\
                   USE AT YOUR OWN RISK — AS IS, NO WARRANTY, NO LIABILITY.\n\
-                  See `tluw disclaimer` and DISCLAIMER.md."
+                  See `winnavi-cli disclaimer` and DISCLAIMER.md."
 )]
 struct Cli {
     #[command(subcommand)]
@@ -216,7 +216,7 @@ impl OnOff {
 }
 
 fn main() -> ExitCode {
-    telemetry_logging_utility::bootstrap();
+    winnavi::bootstrap();
 
     let cli = Cli::parse();
     let command = cli.command.unwrap_or(Commands::Status);
@@ -324,7 +324,7 @@ fn run(command: Commands, no_elevate: bool) -> Result<(), String> {
                 println!("  {}", link.description);
             }
             println!();
-            println!("Open one: tluw open <id>");
+            println!("Open one: winnavi-cli open <id>");
             Ok(())
         }
         Commands::Open { id } => match system_links::open_id(&id) {
@@ -349,9 +349,9 @@ fn run(command: Commands, no_elevate: bool) -> Result<(), String> {
                 }
             }
             println!();
-            println!("Open loc:   tluw open-log <id>");
-            println!("Clear one:  tluw clear <id> --confirm");
-            println!("Clear safe: tluw clear-all --confirm");
+            println!("Open loc:   winnavi-cli open-log <id>");
+            println!("Clear one:  winnavi-cli clear <id> --confirm");
+            println!("Clear safe: winnavi-cli clear-all --confirm");
             Ok(())
         }
         Commands::OpenLog { id } => {
@@ -437,9 +437,9 @@ fn run(command: Commands, no_elevate: bool) -> Result<(), String> {
                 println!("  {}", temp_cleanup::inspect(t).summary_line());
             }
             println!();
-            println!("Open:  tluw open-temp <id>");
-            println!("Clear: tluw clear-temp <id> --confirm");
-            println!("All:   tluw clear-temp-all --confirm");
+            println!("Open:  winnavi-cli open-temp <id>");
+            println!("Clear: winnavi-cli clear-temp <id> --confirm");
+            println!("All:   winnavi-cli clear-temp-all --confirm");
             Ok(())
         }
         Commands::OpenTemp { id } => {
@@ -598,7 +598,7 @@ fn cmd_cleanup_schedule(action: CleanupScheduleCmd, no_elevate: bool) -> Result<
                 println!("Task Scheduler next run: {sched}");
             }
             println!();
-            println!("Scheduled runs (`tluw scheduled-cleanup`) clear without confirmation.");
+            println!("Scheduled runs (`winnavi-cli scheduled-cleanup`) clear without confirmation.");
             println!("Note: on-session-end is best-effort at logoff/disconnect.");
             println!("      True power-off shutdown is not reliably hookable for user tasks.");
             Ok(())
@@ -709,8 +709,8 @@ fn cmd_status() -> Result<(), String> {
     }
     println!();
     println!("OFF = blocked/privacy   ON = collecting/allowed");
-    println!("Tip: tluw disable | enable | set <id> on|off");
-    println!("Application logging (separate): tluw nvtopps [on|off]");
+    println!("Tip: winnavi-cli disable | enable | set <id> on|off");
+    println!("Application logging (separate): winnavi-cli nvtopps [on|off]");
     Ok(())
 }
 

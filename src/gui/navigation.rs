@@ -14,6 +14,7 @@ pub enum Page {
     Cleanup,
     Nvidia,
     Checksums,
+    Keyboard,
     Recovery,
     Encryption,
     Hosts,
@@ -21,8 +22,8 @@ pub enum Page {
     Settings,
 }
 use Page::*;
-const ALL: [Page; 12] = [
-    Overview, Hardware, Fps, Telemetry, Cleanup, Nvidia, Checksums, Recovery, Encryption, Hosts, Shortcuts, Settings,
+const ALL: [Page; 13] = [
+    Overview, Hardware, Fps, Telemetry, Cleanup, Nvidia, Checksums, Keyboard, Recovery, Encryption, Hosts, Shortcuts, Settings,
 ];
 
 impl Page {
@@ -35,6 +36,7 @@ impl Page {
             Cleanup => "Cleanup",
             Nvidia => "NVIDIA",
             Checksums => "Checksums",
+            Keyboard => "Keyboard tester",
             Recovery => "Data recovery",
             Encryption => "Encryption",
             Hosts => "Hosts file",
@@ -63,7 +65,7 @@ const MUTED: Color = Color::from_rgb8(147, 168, 193);
 
 fn icon(page: Option<Page>, color: Color, size: f32) -> Element<'static, Message> {
     let glyph = match page {
-        None => "\u{ea18}",
+        None => "\u{e707}",
         Some(Overview) => "\u{e80f}",
         Some(Hardware) => "\u{e950}",
         Some(Fps) => "\u{e7fc}",
@@ -71,6 +73,7 @@ fn icon(page: Option<Page>, color: Color, size: f32) -> Element<'static, Message
         Some(Cleanup) => "\u{e74d}",
         Some(Nvidia) => "\u{e7f4}",
         Some(Checksums) => "\u{e73a}",
+        Some(Keyboard) => "\u{e765}",
         Some(Recovery) => "\u{e777}",
         Some(Encryption) => "\u{e72e}",
         Some(Hosts) => "\u{e774}",
@@ -123,7 +126,7 @@ pub fn layout<'a>(app: &App, content: Element<'a, Message>) -> Element<'a, Messa
             container(
                 row![
                     icon(None, MINT, 26.),
-                    text("TLUW").font(bold()).color(Color::WHITE).size(19),
+                    text(crate::identity::PRODUCT_NAME).font(bold()).color(Color::WHITE).size(19),
                     Space::new().width(Length::Fill),
                     pick_list(ALL, Some(app.page), Message::Navigate)
                         .padding(8)
@@ -147,8 +150,8 @@ pub fn layout<'a>(app: &App, content: Element<'a, Message>) -> Element<'a, Messa
         row![
             icon(None, MINT, 34.),
             column![
-                text("TLUW").font(bold()).size(21).color(Color::WHITE),
-                text("Telemetry & logging").size(12).color(LIGHT)
+                text(crate::identity::PRODUCT_NAME).font(bold()).size(21).color(Color::WHITE),
+                text("Windows utilities").size(12).color(LIGHT)
             ]
             .spacing(2)
         ]

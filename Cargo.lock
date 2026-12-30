@@ -5133,33 +5133,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "61c41af27dd6d1e27b1b16b489db798443478cef1f06a660c96db617ba5de3b1"
 
 [[package]]
-name = "telemetry-logging-utility"
-version = "1.11.0"
-dependencies = [
- "age",
- "clap",
- "flate2",
- "iced",
- "image",
- "libloading 0.8.9",
- "md-5",
- "memchr",
- "pathdiff",
- "raw-window-handle",
- "rfd",
- "sha1",
- "sha2 0.10.9",
- "tempfile",
- "tray-icon",
- "windows 0.62.2",
- "windows-future",
- "windows-sys 0.61.2",
- "winreg",
- "winres",
- "zeroize",
-]
-
-[[package]]
 name = "tempfile"
 version = "3.27.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6368,6 +6341,33 @@ dependencies = [
  "x11-dl",
  "x11rb",
  "xkbcommon-dl",
+]
+
+[[package]]
+name = "winnavi"
+version = "1.14.0"
+dependencies = [
+ "age",
+ "clap",
+ "flate2",
+ "iced",
+ "image",
+ "libloading 0.8.9",
+ "md-5",
+ "memchr",
+ "pathdiff",
+ "raw-window-handle",
+ "rfd",
+ "sha1",
+ "sha2 0.10.9",
+ "tempfile",
+ "tray-icon",
+ "windows 0.62.2",
+ "windows-future",
+ "windows-sys 0.61.2",
+ "winreg",
+ "winres",
+ "zeroize",
 ]
 
 [[package]]

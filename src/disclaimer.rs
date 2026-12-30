@@ -17,11 +17,11 @@ use winreg::RegKey;
 /// One-line notice for footers / help blurbs.
 pub const SHORT: &str = "USE AT YOUR OWN RISK. Provided AS IS with NO WARRANTY. Authors accept NO LIABILITY.";
 
-/// Full disclaimer shown before use (GUI) and via `tluw disclaimer`.
+/// Full disclaimer shown before use (GUI) and via `winnavi-cli disclaimer`.
 pub const FULL: &str = "\
 DISCLAIMER — NO WARRANTY — LIMITATION OF LIABILITY — ASSUMPTION OF RISK
 
-By downloading, installing, copying, or using Telemetry and Logging Utility for Windows (the \"Software\"), \
+By downloading, installing, copying, or using WinNavi (the \"Software\"), \
 including the CLI, GUI, and installer, you acknowledge and agree to all of the following.
 
 1. NO WARRANTY. The Software is provided \"AS IS\" and \"AS AVAILABLE\", without warranty \

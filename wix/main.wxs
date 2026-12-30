@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='windows-1252'?>
 <!--
-  Telemetry and Logging Utility for Windows MSI (cargo-wix).
+  WinNavi MSI (cargo-wix).
   Variables set by `cargo wix`: Version, CargoTargetBinDir, …
   UpgradeCode kept from the former "Windows Diagnostics" product so MSI upgrades replace it.
 -->
@@ -14,7 +14,7 @@
 
     <Product
         Id='*'
-        Name='Telemetry and Logging Utility for Windows'
+        Name='WinNavi'
         UpgradeCode='A0109DC4-1566-4A65-B03D-C011939B154D'
         Manufacturer='Chillcoders LLC'
         Language='1033'
@@ -23,7 +23,7 @@
 
         <Package Id='*'
             Keywords='Installer'
-            Description='Manage Windows telemetry, clear logs, verify checksums and review the hosts file'
+            Description='Windows hardware monitoring, diagnostics, recovery and privacy tools'
             Manufacturer='Chillcoders LLC'
             InstallerVersion='450'
             Languages='1033'
@@ -37,15 +37,15 @@
             DowngradeErrorMessage='A newer version of [ProductName] is already installed. Setup will now exit.'/>
 
         <Media Id='1' Cabinet='media1.cab' EmbedCab='yes' DiskPrompt='CD-ROM #1'/>
-        <Property Id='DiskPrompt' Value='Telemetry and Logging Utility for Windows Installation'/>
-        <Property Id='ARPHELPLINK' Value='https://github.com/jamesguan/TLUW-Telemetry-and-Logging-Utility-for-Windows'/>
+        <Property Id='DiskPrompt' Value='WinNavi Installation'/>
+        <Property Id='ARPHELPLINK' Value='https://github.com/jamesguan/WinNavi'/>
         <Property Id='WIXUI_INSTALLDIR' Value='APPLICATIONFOLDER'/>
         <Property Id='ARPPRODUCTICON' Value='AppIcon'/>
-        <Icon Id='AppIcon' SourceFile='assets\tluw-icon.ico'/>
+        <Icon Id='AppIcon' SourceFile='assets\winnavi-icon.ico'/>
 
         <Directory Id='TARGETDIR' Name='SourceDir'>
             <Directory Id='$(var.PlatformProgramFilesFolder)' Name='PFiles'>
-                <Directory Id='APPLICATIONFOLDER' Name='Telemetry Logging Utility'>
+                <Directory Id='APPLICATIONFOLDER' Name='WinNavi'>
                     <Directory Id='Bin' Name='bin'>
                         <Component Id='Path' Guid='71FAFF07-88DE-497F-8B29-E939BD3BFB89' KeyPath='yes'>
                             <Environment
@@ -60,17 +60,17 @@
                         <Component Id='binary0' Guid='*'>
                             <File
                                 Id='exe0'
-                                Name='tluw.exe'
+                                Name='winnavi-cli.exe'
                                 DiskId='1'
-                                Source='$(var.CargoTargetBinDir)\tluw.exe'
+                                Source='$(var.CargoTargetBinDir)\winnavi-cli.exe'
                                 KeyPath='yes'/>
                         </Component>
                         <Component Id='binary1' Guid='*'>
                             <File
                                 Id='exe1'
-                                Name='tluw-gui.exe'
+                                Name='WinNavi.exe'
                                 DiskId='1'
-                                Source='$(var.CargoTargetBinDir)\tluw-gui.exe'
+                                Source='$(var.CargoTargetBinDir)\WinNavi.exe'
                                 KeyPath='yes'/>
                         </Component>
                     </Directory>
@@ -78,7 +78,7 @@
             </Directory>
 
             <Directory Id='ProgramMenuFolder'>
-                <Directory Id='ApplicationProgramsFolder' Name='Telemetry Logging Utility'/>
+                <Directory Id='ApplicationProgramsFolder' Name='WinNavi'/>
             </Directory>
 
             <Directory Id='DesktopFolder' Name='Desktop'/>
@@ -90,9 +90,9 @@
             <Component Id='StartMenuShortcut' Guid='A1B2C3D4-E5F6-7890-ABCD-EF1234567890'>
                 <Shortcut
                     Id='StartMenuGuiShortcut'
-                    Name='Telemetry Logging Utility'
+                    Name='WinNavi'
                     Description='Toggle and verify Windows diagnostic data'
-                    Target='[Bin]tluw-gui.exe'
+                    Target='[Bin]WinNavi.exe'
                     WorkingDirectory='Bin'
                     Icon='AppIcon'
                     IconIndex='0'/>
@@ -112,9 +112,9 @@
             <Component Id='DesktopShortcut' Guid='B2E4C8A1-9F3D-4E6B-8A1C-2D5F7E9B0C4A'>
                 <Shortcut
                     Id='DesktopGuiShortcut'
-                    Name='Telemetry Logging Utility'
+                    Name='WinNavi'
                     Description='Toggle and verify Windows diagnostic data'
-                    Target='[Bin]tluw-gui.exe'
+                    Target='[Bin]WinNavi.exe'
                     WorkingDirectory='Bin'
                     Icon='AppIcon'
                     IconIndex='0'/>
@@ -133,9 +133,9 @@
             <Component Id='StartupShortcut' Guid='C3F5D9B2-0A4E-5F7C-9B2D-3E6A8F0C1D5B'>
                 <Shortcut
                     Id='StartupGuiShortcut'
-                    Name='Telemetry Logging Utility'
-                    Description='Start Telemetry Logging Utility at logon'
-                    Target='[Bin]tluw-gui.exe'
+                    Name='WinNavi'
+                    Description='Start WinNavi at logon'
+                    Target='[Bin]WinNavi.exe'
                     WorkingDirectory='Bin'
                     Icon='AppIcon'
                     IconIndex='0'/>
@@ -195,7 +195,7 @@
             <Feature
                 Id='DesktopIcon'
                 Title='Desktop shortcut'
-                Description='Create a Telemetry Logging Utility shortcut on the Desktop.'
+                Description='Create a WinNavi shortcut on the Desktop.'
                 Level='1'
                 Absent='allow'>
                 <ComponentRef Id='DesktopShortcut'/>

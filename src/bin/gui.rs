@@ -3,11 +3,11 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![cfg(windows)]
 
-use telemetry_logging_utility::single_instance;
-use telemetry_logging_utility::telemetry;
+use winnavi::single_instance;
+use winnavi::telemetry;
 
 fn main() -> iced::Result {
-    telemetry_logging_utility::bootstrap();
+    winnavi::bootstrap();
 
     // Already running (window may be hidden in the tray) — just focus it.
     if single_instance::activate_existing() {
@@ -29,5 +29,6 @@ fn main() -> iced::Result {
         return Ok(());
     };
 
-    telemetry_logging_utility::gui::run()
+    winnavi::maintenance::migrate_installed_paths();
+    winnavi::gui::run()
 }

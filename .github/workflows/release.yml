@@ -92,7 +92,7 @@ jobs:
         run: |
           $env:WIX = Join-Path $pwd "tools\wix-root"
           $env:PATH = "$(Join-Path $pwd 'tools\wix');$env:PATH"
-          cargo build --release --features "cli,gui"
+          & .\build-release.ps1
           cargo wix --no-build --bin-path (Join-Path $pwd "tools\wix")
 
       - name: Locate MSI
@@ -128,21 +128,21 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.ver.outputs.tag }}
-          name: Telemetry Logging Utility ${{ steps.ver.outputs.tag }}
+          name: WinNavi ${{ steps.ver.outputs.tag }}
           generate_release_notes: true
           make_latest: true
           body: |
             Automated semver release (`${{ steps.ver.outputs.bump }}` — ${{ steps.ver.outputs.reason }}).
 
             - Version: `${{ steps.ver.outputs.version }}`
-            - MSI installer + CLI (`tluw.exe`) + GUI (`tluw-gui.exe`)
+            - MSI installer + CLI (`winnavi-cli.exe`) + GUI (`WinNavi.exe`)
 
             ### Install
             Download the `.msi` below and run it as Administrator.
           files: |
             ${{ steps.msi.outputs.path }}
-            target/release/tluw.exe
-            target/release/tluw-gui.exe
+            target/release/winnavi-cli.exe
+            target/release/WinNavi.exe
           fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

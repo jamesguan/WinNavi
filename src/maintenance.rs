@@ -45,6 +45,78 @@ pub(crate) fn cli_exe_path() -> Result<std::path::PathBuf, String> {
     }
 }
 
+// Upgrade only known TLUW actions. Keep the user's triggers and enabled state.
+fn old_action(xml: &str, path: &str, args: &str) -> bool {
+    let xml = xml.to_ascii_lowercase();
+    xml.matches("<command>").count() == 1
+        && xml.contains(&format!("<command>{}</command>", path.to_ascii_lowercase()))
+        && xml.contains(&format!("<arguments>{args}</arguments>"))
+}
+
+/// Only an installed WinNavi GUI may redirect existing integration entries.
+pub fn migrate_installed_paths() {
+    let Some(root) = std::env::var_os("ProgramFiles").map(std::path::PathBuf::from) else {
+        return;
+    };
+    let bin = root.join(r"WinNavi\bin");
+    let gui = bin.join(format!("{GUI_BIN}.exe"));
+    if std::env::current_exe().ok().as_ref() != Some(&gui) {
+        return;
+    }
+    let old = root.join(r"Telemetry Logging Utility\bin");
+    if let Ok(key) = RegKey::predef(HKEY_CURRENT_USER).open_subkey_with_flags(
+        r"Software\Microsoft\Windows\CurrentVersion\Run",
+        KEY_READ | KEY_WRITE,
+    ) {
+        if let Ok(value) = key.get_value::<String, _>(RUN_VALUE) {
+            if value
+                .trim_matches('"')
+                .eq_ignore_ascii_case(&old.join("tluw-gui.exe").to_string_lossy())
+            {
+                let _ = key.set_value(RUN_VALUE, &format!("\"{}\"", gui.display()));
+            }
+        }
+    }
+    let cli = bin.join(format!("{CLI_BIN}.exe"));
+    if !cli.is_file() || !crate::is_elevated() {
+        return;
+    }
+    for (task, args) in [
+        (TASK_NAME, "disable --no-elevate"),
+        (
+            identity::CLEANUP_TASK_NAME,
+            "scheduled-cleanup --no-elevate",
+        ),
+    ] {
+        let Ok(query) = win_cmd::command("schtasks.exe")
+            .args(["/Query", "/TN", task, "/XML"])
+            .output()
+        else {
+            continue;
+        };
+        let xml = String::from_utf8_lossy(&query.stdout).replace('\0', "");
+        if query.status.success() && old_action(&xml, &old.join("tluw.exe").to_string_lossy(), args)
+        {
+            let action = format!("\"{}\" {args}", cli.display());
+            let _ = win_cmd::command("schtasks.exe")
+                .args(["/Change", "/TN", task, "/TR", &action])
+                .stdin(Stdio::null())
+                .output();
+        }
+    }
+}
+
+#[test]
+fn migration_matches_only_the_original_single_action() {
+    let path = r"C:\Program Files\Telemetry Logging Utility\bin\tluw.exe";
+    let args = "disable --no-elevate";
+    let xml = format!("<Command>{path}</Command><Arguments>{args}</Arguments>");
+    assert!(old_action(&xml, path, args));
+    assert!(!old_action(&xml, "other.exe", args));
+    assert!(!old_action(&xml, path, "scheduled-cleanup --no-elevate"));
+    assert!(!old_action(&xml.repeat(2), path, args));
+}
+
 pub(crate) fn task_exists(name: &str) -> bool {
     win_cmd::command("schtasks.exe")
         .args(["/Query", "/TN", name])
@@ -110,7 +182,7 @@ pub fn is_post_update_enabled() -> bool {
 }
 
 /// After a successful Windows Update (Event ID 19) and as a logon backup,
-/// re-run `tluw disable`.
+/// re-run `winnavi-cli disable`.
 pub fn set_post_update_task(enabled: bool) -> Result<String, String> {
     // Clean former task name whenever we touch integration.
     delete_task(identity::LEGACY_TASK_NAME);
@@ -129,7 +201,7 @@ pub fn set_post_update_task(enabled: bool) -> Result<String, String> {
     xml.push_str(
         r#"<Task version="1.4" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
-    <Description>Re-apply Telemetry and Logging Utility for Windows lockdown after Windows Update and at logon.</Description>
+    <Description>Re-apply WinNavi lockdown after Windows Update and at logon.</Description>
   </RegistrationInfo>
   <Triggers>
     <EventTrigger>
@@ -176,7 +248,7 @@ pub fn set_post_update_task(enabled: bool) -> Result<String, String> {
 "#,
     );
 
-    let tmp = std::env::temp_dir().join("tluw-postupdate.xml");
+    let tmp = std::env::temp_dir().join("winnavi-postupdate.xml");
     // UTF-16 LE with BOM — schtasks /XML expects this on many Windows builds.
     let mut utf16: Vec<u8> = vec![0xFF, 0xFE];
     for u in xml.encode_utf16() {
@@ -210,9 +282,8 @@ pub fn set_post_update_task(enabled: bool) -> Result<String, String> {
             String::from_utf8_lossy(&out.stderr).trim(),
             String::from_utf8_lossy(&out.stdout).trim()
         );
-        create_simple_post_update_fallback(cli.to_str().unwrap_or_default()).map_err(|e| {
-            format!("event-based task failed ({msg}); fallback also failed: {e}")
-        })?;
+        create_simple_post_update_fallback(cli.to_str().unwrap_or_default())
+            .map_err(|e| format!("event-based task failed ({msg}); fallback also failed: {e}"))?;
         Ok("Post-update fallback task created (ONLOGON) — event XML unavailable on this PC".into())
     }
 }
@@ -223,16 +294,7 @@ fn create_simple_post_update_fallback(cli: &str) -> Result<(), String> {
     let tr = format!("\"{cli}\" disable --no-elevate");
     let out = win_cmd::command("schtasks.exe")
         .args([
-            "/Create",
-            "/TN",
-            TASK_NAME,
-            "/TR",
-            &tr,
-            "/SC",
-            "ONLOGON",
-            "/RL",
-            "HIGHEST",
-            "/F",
+            "/Create", "/TN", TASK_NAME, "/TR", &tr, "/SC", "ONLOGON", "/RL", "HIGHEST", "/F",
         ])
         .output()
         .map_err(|e| e.to_string())?;

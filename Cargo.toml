@@ -1,27 +1,27 @@
 [package]
-name = "telemetry-logging-utility"
-version = "1.11.0"
+name = "winnavi"
+version = "1.14.0"
 edition = "2021"
-description = "CLI and GUI tools to inspect and toggle Windows diagnostic data / telemetry and clear logs"
+description = "Windows hardware monitoring, diagnostics, recovery and privacy tools"
 license = "PolyForm-Noncommercial-1.0.0"
 readme = "README.md"
 authors = ["James Guan"]
-homepage = "https://github.com/jamesguan/TLUW-Telemetry-and-Logging-Utility-for-Windows"
-repository = "https://github.com/jamesguan/TLUW-Telemetry-and-Logging-Utility-for-Windows"
+homepage = "https://github.com/jamesguan/WinNavi"
+repository = "https://github.com/jamesguan/WinNavi"
 keywords = ["windows", "telemetry", "privacy", "logging", "cli"]
 categories = ["command-line-utilities", "gui"]
 
 [lib]
-name = "telemetry_logging_utility"
+name = "winnavi"
 path = "src/lib.rs"
 
 [[bin]]
-name = "tluw"
+name = "winnavi-cli"
 path = "src/bin/cli.rs"
 required-features = ["cli"]
 
 [[bin]]
-name = "tluw-gui"
+name = "WinNavi"
 path = "src/bin/gui.rs"
 required-features = ["gui"]
 
@@ -68,10 +68,10 @@ winres = "0.1"
 
 [package.metadata.wix]
 # MSI name / product
-name = "Telemetry and Logging Utility for Windows"
+name = "WinNavi"
 # Include both binaries via custom wix/main.wxs
 eula = false
 license = false
-product-icon = "assets/tluw-icon.ico"
+product-icon = "assets/winnavi-icon.ico"
 # Path where MSI is written (relative to target/)
 include = []

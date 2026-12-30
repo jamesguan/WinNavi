@@ -19,7 +19,7 @@ $env:PATH = "$wixBin;$env:PATH"
 $env:CARGO_TARGET_DIR = Join-Path $PSScriptRoot "target-msi"
 
 Write-Host "Building release binaries into target-msi ..." -ForegroundColor Cyan
-cargo build --release --features "cli,gui"
+& "$PSScriptRoot\build-release.ps1"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Write-Host "Creating MSI with cargo wix ..." -ForegroundColor Cyan

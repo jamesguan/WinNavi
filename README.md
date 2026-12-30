@@ -1,18 +1,18 @@
-# Telemetry and Logging Utility for Windows
+# WinNavi
 
-Published by **Chillcoders LLC**. Author: **James Guan**. Modular Rust tools to inspect and toggle Windows diagnostic data / telemetry.
+Published by **Chillcoders LLC**. Author: **James Guan**. Windows utilities for hardware monitoring, diagnostics, privacy, and file recovery.
 
 | Artifact | Role |
 |----------|------|
-| `tluw.exe` | **CLI** |
-| `tluw-gui.exe` | **GUI** |
-| `Telemetry Logging Utility-*.msi` | **Installer** (desktop shortcut, optional startup + post-update) |
+| `winnavi-cli.exe` | **CLI** |
+| `WinNavi.exe` | **GUI** |
+| `WinNavi-*.msi` | **Installer** (desktop shortcut, optional startup + post-update) |
 
 **Modularity:** core logic lives in the library (`telemetry`, `maintenance`). The CLI exposes commands; the GUI is a thin front-end over the same APIs (status, disable, enable, set, startup, post-update, integration). Prefer extending the library + CLI first; keep both binaries independently runnable.
 
 ```text
 src/
-  lib.rs / telemetry.rs / maintenance.rs / gui.rs
+  lib.rs / telemetry.rs / maintenance.rs / gui/mod.rs
   bin/cli.rs
   bin/gui.rs
 wix/main.wxs                  MSI definition (cargo-wix)
@@ -23,29 +23,29 @@ wix/main.wxs                  MSI definition (cargo-wix)
 
 ## Install (end users)
 
-1. Download the `.msi` from [GitHub Releases](https://github.com/jamesguan/TLUW-Telemetry-and-Logging-Utility-for-Windows/releases).
+1. Download the `.msi` from [GitHub Releases](https://github.com/jamesguan/WinNavi/releases).
 2. Run the installer (Administrator).
 3. On the feature page you can enable:
    - **Desktop shortcut** (on by default)
    - **Add to PATH** (on by default)
    - **Run when Windows starts** (off by default) — Startup-folder shortcut to the GUI
-   - **Re-apply after Windows Update** (off by default) — scheduled task on WU Event ID 19 + logon backup that runs `tluw disable`
+   - **Re-apply after Windows Update** (off by default) — scheduled task on WU Event ID 19 + logon backup that runs `winnavi-cli disable`
 
 You can also toggle startup / post-update later in the GUI (**Automation**) or via CLI:
 
 ```powershell
-tluw startup on
-tluw post-update on
-tluw integration
+winnavi-cli startup on
+winnavi-cli post-update on
+winnavi-cli integration
 ```
 
 ---
 
 ## FPS counter
 
-Open **FPS counter**, pick a corner and select **Turn on**. Switch to the game and allow a couple of seconds for the first reading. You can minimize TLUW to the tray. **Ctrl + Alt + F10** hides or shows the counter while enabled. **Turn off** stops capture and releases the shortcut. The corner is saved per user. Capture starts off on every launch.
+Open **FPS counter**, pick a corner and select **Turn on**. Switch to the game and allow a couple of seconds for the first reading. You can minimize WinNavi to the tray. **Ctrl + Alt + F10** hides or shows the counter while enabled. **Turn off** stops capture and releases the shortcut. The corner is saved per user. Capture starts off on every launch.
 
-The click-through counter follows the focused DirectX window, including non-game applications that use DirectX. Use windowed or borderless mode. Exclusive fullscreen, OpenGL, Vulkan and some hardware overlays may not work. If Windows denies access to frame events, run TLUW as administrator.
+The click-through counter follows the focused DirectX window, including non-game applications that use DirectX. Use windowed or borderless mode. Exclusive fullscreen, OpenGL, Vulkan and some hardware overlays may not work. If Windows denies access to frame events, run WinNavi as administrator.
 
 The counter uses in-memory Windows ETW events from DXGI and Direct3D 9. It estimates the rate of successful Present calls on the busiest swap chain in a rolling one-second window. Display refresh, dropped frames and driver-generated frames can make the displayed frame rate different. The overlay does not inject code or write frame logs.
 
@@ -53,16 +53,16 @@ The counter uses in-memory Windows ETW events from DXGI and Direct3D 9. It estim
 
 Open **Windows Tools → Encryption**. The tool works on one selected file at a time and leaves the original in place.
 
-1. In **Encrypt**, choose the source, select **Save new key**, and pick a protected location for the private `.agekey` file. It is stored unencrypted. Keep it separate from the encrypted copy and back it up securely. Anyone with this key can decrypt the file. TLUW keeps no backup.
+1. In **Encrypt**, choose the source, select **Save new key**, and pick a protected location for the private `.agekey` file. It is stored unencrypted. Keep it separate from the encrypted copy and back it up securely. Anyone with this key can decrypt the file. WinNavi keeps no backup.
 2. After the saved key is read back and verified, select **Encrypt copy** and choose an unused output name. The file uses the [age library](https://docs.rs/age/0.13.0/age/) and a new hybrid post-quantum identity. The original remains readable.
-3. In **Decrypt**, choose the binary `.age` file and matching TLUW key. The full stream is authenticated before writing a new copy. Existing files are never replaced. The tool stages outputs in the destination folder, so choose a private folder with sufficient space. A crash can leave temporary files behind.
-4. **Check file** recognizes selected headers and reports the Windows EFS flag. For TLUW files, **Verify with key** authenticates the entire file. **Compare copy** also checks the length and exact matching prefix of a possible decrypted copy. A partial match cannot establish the cause. Other encryption formats require their own tools.
+3. In **Decrypt**, choose the binary `.age` file and matching WinNavi key. The full stream is authenticated before writing a new copy. Existing files are never replaced. The tool stages outputs in the destination folder, so choose a private folder with sufficient space. A crash can leave temporary files behind.
+4. **Check file** recognizes selected headers and reports the Windows EFS flag. For WinNavi files, **Verify with key** authenticates the entire file. **Compare copy** also checks the length and exact matching prefix of a possible decrypted copy. A partial match cannot establish the cause. Other encryption formats require their own tools.
 
 **BitLocker** uses the read-only [manage-bde status command](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/manage-bde-status) for mounted Windows volumes. **Find backups** lists possible PEM, AGEKEY, BEK and recovery text files by filename in a folder you choose, skipping reparse points. It does not display secret contents, reconstruct private keys or bypass encryption. Follow [Microsoft’s BitLocker recovery guidance](https://support.microsoft.com/en-us/windows/find-your-bitlocker-recovery-key-in-windows-6b71ad27-0b89-ea08-f143-056f5ab347d6) for account and organizational backups.
 
 ## Data recovery
 
-Stop using the affected disk. If it contains the running OS, use another computer or boot from a different disk. Avoid installing TLUW, downloading files or saving recovered copies on the affected disk. For failing hardware, use an existing sector image or a recovery specialist. See [Microsoft's recovery guidance](https://support.microsoft.com/en-us/windows/experience/backup-recovery/windows-file-recovery).
+Stop using the affected disk. If it contains the running OS, use another computer or boot from a different disk. Avoid installing WinNavi, downloading files or saving recovered copies on the affected disk. For failing hardware, use an existing sector image or a recovery specialist. See [Microsoft's recovery guidance](https://support.microsoft.com/en-us/windows/experience/backup-recovery/windows-file-recovery).
 
 1. Open **Data recovery**. Choose **Open raw image** for a flat sector copy or **Find disks** for a physical disk. Check the model, size and disk number. Physical disk reads usually require administrator access.
 2. After repartitioning or installing a new OS, choose **Deep scan**. It searches the whole source beyond current partition boundaries. **Lost partitions** focuses on NTFS metadata. **File signatures** searches contiguous data without using filenames. These modes never repair or write partition tables.
@@ -111,7 +111,19 @@ HDD scans use 8 MiB sequential blocks. SSD scans use 4 MiB blocks and skip parsi
 
 The NTFS reader checks record fixups, reads resident content and follows ordinary fragmented data runs when the record maps to a surviving primary or backup boot sector using a contiguous MFT layout. Sparse, compressed, encrypted and multi-record data streams are unsupported. The signature scanner assumes contiguous content and simple headers and trailers. Results are held in memory, limited to 100,000 signatures and 150,000 NTFS candidates including up to 75,000 marked in use. A narrower scan filter can help when records are omitted.
 
+## Keyboard tester
+
+Open **Windows Tools → Keyboard tester** or launch `WinNavi.exe --keyboard-test`. Press and release each key with the window focused. Check the held list for unintended keys and watch the last key’s press count for extra presses. The full-size US layout includes the number pad, stop, previous, play/pause, next, mute and both volume roller directions. Normal key repeat does not increment counts.
+
+Windows shortcuts and media actions remain active. Events from all keyboards go to the same view. Some keys may be intercepted by Windows or keyboard software. Verify onboard K70 controls manually using their indicators or effects. The tester keeps per-key status in memory and clears it on Reset or when you leave the page.
+
 ## Hardware monitor
+
+Open **Hardware → HDD / SSD → Space explorer**. Select a physical disk and click **Analyze** for its volume, or use **Choose folder**. The scan runs on demand and reads directory metadata only. You can stop it at any time.
+
+**By folder** compares immediate subfolders and lists the total for files directly in the selected location. **Largest folders** includes nested folders, so totals overlap. **Largest files** ranks individual files throughout the tree. Each view shows up to 100 non-empty results. **Explore** scans a smaller subtree and **Back** restores the previous snapshot. Use **Rescan folder** to refresh it.
+
+Percentages use the scanned logical byte total. Hard links count once per path. Compression, sparse files and skipped entries can make these figures differ from allocated disk space. The skipped count includes inaccessible entries, reparse points such as junctions, and offline items. Skipping a folder excludes its entire subtree.
 
 Open **Hardware → AI** to track local workloads. Select **Rescan** before loading a model. Compare available GPU VRAM and physical RAM, CPU and GPU utilization, and each drive's read and write speeds and transfer totals. These counters include all applications and background activity. VRAM requires NVIDIA NVML. Each drive's two graphs share a scale based on its recent peak. Graphs keep 60 samples. Transfer totals cover the whole scan and reset when you rescan, resume, or reopen Hardware.
 
@@ -143,9 +155,9 @@ You can also drop files or a single .md5, .sha1, .sha256, .sha384 or .sha512 lis
 Select **NVIDIA** in the sidebar or the compact page picker. This page refreshes every five seconds. Changes require Administrator rights. Windows bulk controls and post-update automation leave NVIDIA settings alone.
 
 ```powershell
-tluw nvtopps       # Inspect plugin policy, log size and optional service startup modes
-tluw nvtopps off   # Block plugin loading and restart NVIDIA Display Container LS
-tluw nvtopps on    # Remove the override and restart the service
+winnavi-cli nvtopps       # Inspect plugin policy, log size and optional service startup modes
+winnavi-cli nvtopps off   # Block plugin loading and restart NVIDIA Display Container LS
+winnavi-cli nvtopps on    # Remove the override and restart the service
 ```
 
 This unofficial workaround sets `DisableLoad` (DWORD) to `1` under
@@ -154,7 +166,7 @@ Restore deletes only that value. The utility checks for the plugin before applyi
 Changes force a service restart, which can interrupt NVIDIA features. Keep Display Container LS enabled.
 Recheck after driver updates, which may reset the override.
 
-**Verify disk writes** in Resource Monitor (`tluw open resource-monitor`). On the Disk tab, compare idle writes before and after for
+**Verify disk writes** in Resource Monitor (`winnavi-cli open resource-monitor`). On the Disk tab, compare idle writes before and after for
 `NVDisplay.Container.exe`, `nvcontainer.exe` and `FvContainer.System.exe`.
 Inspect `C:\ProgramData\NVIDIA Corporation\nvtopps\nct\nvlog.nvlgstg`. Refresh shows a size snapshot.
 An unchanged size alone cannot rule out overwrites. ON means loading is allowed.
@@ -168,16 +180,18 @@ PhysX for older games and HD Audio for HDMI or DisplayPort audio.
 
 Requires [Rust](https://rustup.rs/).
 
+Use the PowerShell build scripts for distribution. They remap local source paths and check both executables for embedded Windows profile paths. A direct Cargo build can include your username in compiler-generated file paths.
+
 ```powershell
-cd C:\Users\Garuda\Projects\windows-diagnostics
-cargo build --release
+# Run from the repository root
+.\build.ps1
 ```
 
 Outputs:
 
 ```text
-target\release\tluw.exe
-target\release\tluw-gui.exe
+target\release\winnavi-cli.exe
+target\release\WinNavi.exe
 ```
 
 ### Build the MSI installer (`cargo wix`)
@@ -193,7 +207,7 @@ Or manually:
 ```powershell
 # One-time: install cargo-wix + WiX binaries (see build-msi.ps1)
 cargo install cargo-wix --locked
-cargo build --release
+.\build.ps1
 cargo wix --no-build --bin-path .\tools\wix
 ```
 
@@ -208,7 +222,7 @@ Installer options (feature tree):
 | Run when Windows starts | Off | Startup folder → GUI |
 | Re-apply after Windows Update | Off | Task `TelemetryLoggingUtilityPostUpdate` |
 
-**Post-update behavior:** listens for Microsoft Windows Update Client **Event ID 19** (successful install), waits 2 minutes, then runs `tluw disable --no-elevate`. A **logon** trigger is also registered as a backup when the event is missed (common after large feature updates).
+**Post-update behavior:** listens for Microsoft Windows Update Client **Event ID 19** (successful install), waits 2 minutes, then runs `winnavi-cli disable --no-elevate`. A **logon** trigger is also registered as a backup when the event is missed (common after large feature updates).
 
 ---
 
@@ -219,32 +233,32 @@ Installer options (feature tree):
 Start on **Overview** for Windows telemetry status, cleanup history and quick links to checksums and the hosts file. Use **Telemetry** to review or change collection settings. **Cleanup** separates opening a location from clearing it. **System shortcuts** searches built-in tools by name or description. Appearance, automation and tray preferences are under **Settings**. Below 800 pixels wide the sidebar becomes a page picker.
 
 ```powershell
-.\target\release\tluw-gui.exe
+.\target\release\WinNavi.exe
 # or after install:
-# & "${env:ProgramFiles}\Telemetry Logging Utility\bin\tluw-gui.exe"
+# & "${env:ProgramFiles}\WinNavi\bin\WinNavi.exe"
 ```
 
 ### CLI
 
 ```powershell
-.\target\release\tluw.exe status
-.\target\release\tluw.exe disable
-.\target\release\tluw.exe set diagtrack off
-.\target\release\tluw.exe explain diagnostic-data
-.\target\release\tluw.exe startup on
-.\target\release\tluw.exe post-update on
-.\target\release\tluw.exe integration
+.\target\release\winnavi-cli.exe status
+.\target\release\winnavi-cli.exe disable
+.\target\release\winnavi-cli.exe set diagtrack off
+.\target\release\winnavi-cli.exe explain diagnostic-data
+.\target\release\winnavi-cli.exe startup on
+.\target\release\winnavi-cli.exe post-update on
+.\target\release\winnavi-cli.exe integration
 
 # Windows logs / tools (same buttons as GUI)
-.\target\release\tluw.exe logs
-.\target\release\tluw.exe open event-viewer
-.\target\release\tluw.exe open privacy-feedback
+.\target\release\winnavi-cli.exe logs
+.\target\release\winnavi-cli.exe open event-viewer
+.\target\release\winnavi-cli.exe open privacy-feedback
 
 # Clear logs (destructive; most need admin + --confirm)
-.\target\release\tluw.exe clear-list
-.\target\release\tluw.exe clear diagnosis --confirm
-.\target\release\tluw.exe clear event-application --confirm
-.\target\release\tluw.exe clear-all --confirm
+.\target\release\winnavi-cli.exe clear-list
+.\target\release\winnavi-cli.exe clear diagnosis --confirm
+.\target\release\winnavi-cli.exe clear event-application --confirm
+.\target\release\winnavi-cli.exe clear-all --confirm
 ```
 
 ---
@@ -252,19 +266,19 @@ Start on **Overview** for Windows telemetry status, cleanup history and quick li
 ## How to test
 
 ```powershell
-cargo build --release
-.\target\release\tluw.exe status
-.\target\release\tluw.exe set diagtrack off
-.\target\release\tluw.exe status
+.\build.ps1
+.\target\release\winnavi-cli.exe status
+.\target\release\winnavi-cli.exe set diagtrack off
+.\target\release\winnavi-cli.exe status
 
 # GUI: Verify status → change toggles → Verify status again
-.\target\release\tluw-gui.exe
+.\target\release\WinNavi.exe
 
 # Installer locally
 .\build-msi.ps1
 # Run the MSI, confirm Desktop shortcut, optional features, then:
-tluw status
-tluw integration
+winnavi-cli status
+winnavi-cli integration
 schtasks /Query /TN TelemetryLoggingUtilityPostUpdate
 ```
 
@@ -276,7 +290,7 @@ Every **merge to `main`** runs `.github/workflows/release.yml`, which:
 
 1. Bumps the semver in `Cargo.toml` from [Conventional Commits](https://www.conventionalcommits.org/) since the last `v*` tag  
    - `feat:` → **minor** · `fix:` / other → **patch** · `BREAKING CHANGE` / `!:` → **major**
-2. Builds the MSI + `tluw.exe` / `tluw-gui.exe`
+2. Builds the MSI + `winnavi-cli.exe` / `WinNavi.exe`
 3. Commits `chore(release): vX.Y.Z`, tags it, and publishes a GitHub Release
 
 ```powershell
@@ -291,7 +305,7 @@ Manual bump (Actions → **Release** → **Run workflow**): choose `patch` / `mi
 
 First release after this setup: if `Cargo.toml` is ahead of the latest `v*` tag (e.g. bumped to **1.0.0** while `v0.3.0` exists), CI ships that version as a catch-up. Later merges bump from the new tag.
 
-Repo: https://github.com/jamesguan/TLUW-Telemetry-and-Logging-Utility-for-Windows
+Repo: https://github.com/jamesguan/WinNavi
 
 ---
 
@@ -311,19 +325,19 @@ Repo: https://github.com/jamesguan/TLUW-Telemetry-and-Logging-Utility-for-Window
 
 ## Notes
 
-- **Renamed in v0.4.0** from “Windows Diagnostics”. First launch migrates prefs/disclaimer/history from `HKCU\Software\WindowsDiagnostics` and `%APPDATA%\WindowsDiagnostics`, then removes those legacy locations (only when they look like this app’s data). Binaries are now `tluw.exe` / `tluw-gui.exe`.
+- **WinNavi 1.14** succeeds TLUW. The installer upgrades the previous product. Preferences, cleanup history, and task identifiers retain their original internal names for compatibility. Update scripts to call `winnavi-cli.exe` and launch the app with `WinNavi.exe`.
 - Does not disable Windows Update or Defender.
 - Post-update re-apply cannot catch every Microsoft reset; the logon backup helps after feature updates.
 - Windows Home may ignore some policy keys.
 - Reboot after a full lockdown is recommended.
-- **Overview** shows allowed and blocked settings and a breakdown of log and temporary file cleanup. Hover over a bar for daily totals (`tluw history`).
+- **Overview** shows allowed and blocked settings and a breakdown of log and temporary file cleanup. Hover over a bar for daily totals (`winnavi-cli history`).
 - Optional **system tray** (Automation): close hides to tray; right-click for Open / Disable telemetry / Clear safe logs / Quit.
 
 ## Disclaimer / liability
 
 **USE AT YOUR OWN RISK.** This software is provided **AS IS** with **NO WARRANTY**. The authors accept **NO LIABILITY** for data loss, system damage, compliance issues, or any other claim arising from its use.
 
-Full waiver (also shown on first GUI launch): [DISCLAIMER.md](DISCLAIMER.md). CLI: `tluw disclaimer`.
+Full waiver (also shown on first GUI launch): [DISCLAIMER.md](DISCLAIMER.md). CLI: `winnavi-cli disclaimer`.
 
 This is not legal advice; consult an attorney if you need formal protection.
 

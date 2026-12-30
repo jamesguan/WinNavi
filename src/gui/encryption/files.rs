@@ -24,7 +24,7 @@ fn output(path: &Path, write: impl FnOnce(&mut File) -> io::Result<()>) -> io::R
     let dir = path
         .parent()
         .ok_or_else(|| error("Choose a destination folder."))?;
-    let mut temp = tempfile::Builder::new().prefix(".tluw-").tempfile_in(dir)?;
+    let mut temp = tempfile::Builder::new().prefix(".winnavi-").tempfile_in(dir)?;
     write(temp.as_file_mut())?;
     temp.as_file().sync_all()?;
     temp.persist_noclobber(path).map_err(|e| e.error)?;
@@ -32,7 +32,7 @@ fn output(path: &Path, write: impl FnOnce(&mut File) -> io::Result<()>) -> io::R
 }
 fn read_key(file: &mut File) -> io::Result<Identity> {
     if file.metadata()?.len() > 16384 {
-        return Err(error("Select the matching TLUW .agekey file."));
+        return Err(error("Select the matching WinNavi .agekey file."));
     }
     let mut raw = Zeroizing::new(String::new());
     file.read_to_string(&mut raw)?;

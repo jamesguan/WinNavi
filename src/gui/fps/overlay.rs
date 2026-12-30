@@ -13,7 +13,7 @@ use windows_sys::{
     },
 };
 
-const CLASS: *const u16 = w!("TLUW.FpsOverlay");
+const CLASS: *const u16 = w!("WinNavi.FpsOverlay");
 static HIDDEN: AtomicBool = AtomicBool::new(false);
 
 pub(super) struct Target {

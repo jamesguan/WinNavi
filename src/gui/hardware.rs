@@ -1,6 +1,7 @@
 mod cpu;
 mod disk;
 mod gpu;
+mod space;
 mod view;
 pub(super) fn recovery_drives() -> Vec<(u32,String,bool)> {
     disk::inventory().iter().map(|d| d.recovery_info()).collect()
@@ -48,11 +49,13 @@ pub enum Action {
     Refresh,
     Pause,
     Drive(usize),
+    Space(space::Action),
 }
 #[derive(Default)]
 pub struct State {
     tab: Tab,
     selected_drive: usize,
+    space: space::State,
     metric: Metric,
     paused: bool,
     history: VecDeque<Snapshot>,
@@ -112,6 +115,9 @@ fn monitor(tx: mpsc::SyncSender<Snapshot>) {
 }
 impl State {
     pub fn activate(&mut self, active: bool) {
+        if !active {
+            self.space = space::State::default();
+        }
         self.receiver = None;
         self.stopped = false;
         if active && !self.paused {
@@ -123,7 +129,11 @@ impl State {
     }
     pub fn update(&mut self, a: Action) {
         match a {
-            Action::Tab(t) => self.tab = t,
+            Action::Space(action) => self.space.update(action),
+            Action::Tab(t) => {
+                self.space = space::State::default();
+                self.tab = t;
+            }
             Action::Drive(index) => self.selected_drive = index,
             Action::Metric(m) => self.metric = m,
             Action::Pause => {
@@ -137,6 +147,7 @@ impl State {
         }
     }
     pub fn poll(&mut self) {
+        self.space.poll();
         if let Some(rx) = &self.receiver {
             loop {
                 match rx.try_recv() {

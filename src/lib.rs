@@ -1,4 +1,4 @@
-//! Shared library for Telemetry and Logging Utility for Windows.
+//! Shared library for WinNavi.
 //!
 //! Layout:
 //! - [`identity`] — product name, registry/APPDATA paths, legacy migration
@@ -13,8 +13,8 @@
 //! - [`gui`] — iced app (feature `gui` only); thin UI over library APIs
 //!
 //! Binaries (independent):
-//! - `tluw` — CLI
-//! - `tluw-gui` — GUI helper on top of the same API
+//! - `winnavi-cli` — CLI
+//! - `WinNavi` — GUI helper on top of the same API
 //!
 //! Prefer extending the library (+ CLI) first; the GUI should call those APIs,
 //! not reimplement registry/service/task logic.

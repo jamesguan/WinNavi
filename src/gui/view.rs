@@ -227,6 +227,7 @@ pub fn view(app: &App) -> Element<'_, Message> {
             body.into()
         }
         Page::Encryption => app.encryption.view(app.is_dark()).map(Message::Encryption),
+        Page::Keyboard => app.keyboard.view(app.is_dark(), app.narrow_keyboard).map(Message::Keyboard),
         Page::Recovery => {
             let mut body=column![app.recovery.view(app.is_dark(),app.compact).map(Message::Recovery)].spacing(12);
             if !app.elevated && app.recovery.can_restart() {
@@ -487,7 +488,7 @@ fn settings_body(app: &App) -> Element<'_, Message> {
 
     let startup = row![
         checkbox(app.integration.run_at_startup).on_toggle(Message::SetStartup),
-        text("Open TLUW when I sign in").size(14),
+        text("Open WinNavi when I sign in").size(14),
     ]
     .spacing(8)
     .align_y(Alignment::Center);

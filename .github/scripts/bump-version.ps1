@@ -1,4 +1,4 @@
-# Semantic version bump for TLUW releases (used by GitHub Actions).
+# Semantic version bump for WinNavi releases (used by GitHub Actions).
 # Rules (Conventional Commits since last v* tag):
 #   BREAKING CHANGE / feat!: / fix!: / …! → major
 #   feat:                                 → minor
@@ -90,7 +90,7 @@ function Set-CargoVersion([string]$newVersion) {
     # Only the root package block.
     $lock2 = [regex]::Replace(
         $lock,
-        '(?s)(name = "telemetry-logging-utility"\r?\n)version = "[^"]+"',
+        '(?s)(name = "winnavi"\r?\n)version = "[^"]+"',
         "`${1}version = `"$newVersion`""
     )
     if ($lock2 -eq $lock) {

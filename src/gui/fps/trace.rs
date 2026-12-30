@@ -159,7 +159,7 @@ pub(super) struct Trace {
 }
 fn error(op: &str, code: u32) -> String {
     if code == 5 {
-        return "Windows denied access to frame events. Restart TLUW as administrator.".into();
+        return "Windows denied access to frame events. Restart WinNavi as administrator.".into();
     }
     format!(
         "{op} failed. {}",
@@ -168,7 +168,7 @@ fn error(op: &str, code: u32) -> String {
 }
 impl Trace {
     pub fn start() -> Result<Self, String> {
-        let mut name: Vec<u16> = "TLUW-FPS\0".encode_utf16().collect();
+        let mut name: Vec<u16> = "WinNavi-FPS\0".encode_utf16().collect();
         let mut props = Properties::new();
         let mut session = CONTROLTRACE_HANDLE::default();
         // Session, provider filters and consumer are owned solely by this overlay.
